@@ -290,7 +290,7 @@ TT.modal = (function () {
   function resetPeriods() {
     confirm({
       title: "恢复默认节次",
-      message: "将节次时间恢复为学校默认的 13 节（第1节 08:00 开始）。已录入的课程不受影响，仅时间轴改变。确定吗？",
+      message: "将节次时间恢复为学校默认的 10 节（第1节 08:00 开始，最晚 20:05 结束）。已录入的课程不受影响，仅时间轴改变。确定吗？",
       onOk: function () {
         store.resetPeriodsToDefault();
         renderPeriodList();

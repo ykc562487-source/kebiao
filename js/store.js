@@ -11,7 +11,7 @@ TT.store = (function () {
     "#06b6d4", "#ec4899", "#84cc16", "#f97316", "#64748b",
   ];
 
-  /* 学校课表节次时间（13 节） */
+  /* 学校课表节次时间（10 节，最晚 20:05 结束） */
   const DEFAULT_PERIODS = [
     { start: "08:00", end: "08:45" },
     { start: "08:50", end: "09:35" },
@@ -23,9 +23,6 @@ TT.store = (function () {
     { start: "16:20", end: "17:05" },
     { start: "18:30", end: "19:15" },
     { start: "19:20", end: "20:05" },
-    { start: "20:30", end: "21:20" },
-    { start: "21:25", end: "21:30" },
-    { start: "21:35", end: "22:20" },
   ];
 
   /* 旧版默认节次（用于自动迁移旧数据） */
@@ -42,6 +39,23 @@ TT.store = (function () {
     { start: "19:55", end: "20:40" },
     { start: "20:50", end: "21:35" },
     { start: "21:45", end: "22:30" },
+  ];
+
+  /* 上一版默认节次（13 节，20:05 之后还有课的版本） */
+  const OLD_DEFAULT_PERIODS_13 = [
+    { start: "08:00", end: "08:45" },
+    { start: "08:50", end: "09:35" },
+    { start: "10:00", end: "10:45" },
+    { start: "10:50", end: "11:35" },
+    { start: "13:30", end: "14:15" },
+    { start: "14:20", end: "15:05" },
+    { start: "15:30", end: "16:15" },
+    { start: "16:20", end: "17:05" },
+    { start: "18:30", end: "19:15" },
+    { start: "19:20", end: "20:05" },
+    { start: "20:30", end: "21:20" },
+    { start: "21:25", end: "21:30" },
+    { start: "21:35", end: "22:20" },
   ];
 
   function defaultPeriods() {
@@ -98,8 +112,8 @@ TT.store = (function () {
           .filter(function (p) { return p && isValidTime(p.start) && isValidTime(p.end) && toMin(p.end) > toMin(p.start); })
           .map(function (p) { return { start: p.start, end: p.end }; })
       : [];
-    // 迁移：仍在使用旧版默认节次的数据 → 自动换成学校节次时间
-    if (!periods.length || periodsEqual(periods, OLD_DEFAULT_PERIODS)) {
+    // 迁移：仍在使用旧版默认节次的数据 → 自动换成最新默认节次
+    if (!periods.length || periodsEqual(periods, OLD_DEFAULT_PERIODS) || periodsEqual(periods, OLD_DEFAULT_PERIODS_13)) {
       periods = defaultPeriods();
     }
     base.settings = {
