@@ -61,6 +61,7 @@ TT.app = (function () {
     // 设置弹窗
     document.getElementById("save-settings-btn").addEventListener("click", modal.saveSettings);
     document.getElementById("add-period-btn").addEventListener("click", modal.addPeriodRow);
+    document.getElementById("reset-periods-btn").addEventListener("click", modal.resetPeriods);
     document.getElementById("export-btn").addEventListener("click", modal.exportJson);
     document.getElementById("import-btn").addEventListener("click", function () {
       document.getElementById("import-file").click();

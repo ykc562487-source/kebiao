@@ -11,7 +11,25 @@ TT.store = (function () {
     "#06b6d4", "#ec4899", "#84cc16", "#f97316", "#64748b",
   ];
 
+  /* 学校课表节次时间（13 节） */
   const DEFAULT_PERIODS = [
+    { start: "08:00", end: "08:45" },
+    { start: "08:50", end: "09:35" },
+    { start: "10:00", end: "10:45" },
+    { start: "10:50", end: "11:35" },
+    { start: "13:30", end: "14:15" },
+    { start: "14:20", end: "15:05" },
+    { start: "15:30", end: "16:15" },
+    { start: "16:20", end: "17:05" },
+    { start: "18:30", end: "19:15" },
+    { start: "19:20", end: "20:05" },
+    { start: "20:30", end: "21:20" },
+    { start: "21:25", end: "21:30" },
+    { start: "21:35", end: "22:20" },
+  ];
+
+  /* 旧版默认节次（用于自动迁移旧数据） */
+  const OLD_DEFAULT_PERIODS = [
     { start: "08:00", end: "08:45" },
     { start: "08:55", end: "09:40" },
     { start: "10:00", end: "10:45" },
@@ -26,6 +44,18 @@ TT.store = (function () {
     { start: "21:45", end: "22:30" },
   ];
 
+  function defaultPeriods() {
+    return DEFAULT_PERIODS.map(function (p) { return { start: p.start, end: p.end }; });
+  }
+
+  function periodsEqual(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i].start !== b[i].start || a[i].end !== b[i].end) return false;
+    }
+    return true;
+  }
+
   function defaultState() {
     return {
       version: 1,
@@ -34,7 +64,7 @@ TT.store = (function () {
         totalWeeks: 20,
         showWeekends: true,
         theme: "auto",
-        periods: DEFAULT_PERIODS.map(function (p) { return { start: p.start, end: p.end }; }),
+        periods: defaultPeriods(),
       },
       courses: [],
     };
@@ -63,16 +93,21 @@ TT.store = (function () {
     const base = defaultState();
     if (!parsed || typeof parsed !== "object") return base;
     const s = parsed.settings || {};
+    let periods = Array.isArray(s.periods) && s.periods.length
+      ? s.periods
+          .filter(function (p) { return p && isValidTime(p.start) && isValidTime(p.end) && toMin(p.end) > toMin(p.start); })
+          .map(function (p) { return { start: p.start, end: p.end }; })
+      : [];
+    // 迁移：仍在使用旧版默认节次的数据 → 自动换成学校节次时间
+    if (!periods.length || periodsEqual(periods, OLD_DEFAULT_PERIODS)) {
+      periods = defaultPeriods();
+    }
     base.settings = {
       semesterStart: typeof s.semesterStart === "string" ? s.semesterStart : "",
       totalWeeks: clampInt(s.totalWeeks, 1, 40, 20),
       showWeekends: s.showWeekends !== false,
       theme: ["auto", "light", "dark"].indexOf(s.theme) >= 0 ? s.theme : "auto",
-      periods: Array.isArray(s.periods) && s.periods.length
-        ? s.periods
-            .filter(function (p) { return p && isValidTime(p.start) && isValidTime(p.end) && toMin(p.end) > toMin(p.start); })
-            .map(function (p) { return { start: p.start, end: p.end }; })
-        : base.settings.periods,
+      periods: periods,
     };
     base.courses = Array.isArray(parsed.courses)
       ? parsed.courses.filter(isValidCourse).map(cleanCourse)
@@ -140,6 +175,11 @@ TT.store = (function () {
     const p = state.settings.periods[index];
     if (!p) return;
     Object.assign(p, patch);
+    save();
+  }
+
+  function resetPeriodsToDefault() {
+    state.settings.periods = defaultPeriods();
     save();
   }
 
@@ -270,6 +310,7 @@ TT.store = (function () {
     addPeriod: addPeriod,
     removePeriod: removePeriod,
     updatePeriod: updatePeriod,
+    resetPeriodsToDefault: resetPeriodsToDefault,
     exportData: exportData,
     importData: importData,
     autoWeek: autoWeek,

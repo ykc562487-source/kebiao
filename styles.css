@@ -513,6 +513,8 @@ input:focus, select:focus {
 
 .period-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 
+.period-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
 .period-item {
   display: flex;
   align-items: center;

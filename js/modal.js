@@ -287,6 +287,19 @@ TT.modal = (function () {
     renderPeriodList();
   }
 
+  function resetPeriods() {
+    confirm({
+      title: "恢复默认节次",
+      message: "将节次时间恢复为学校默认的 13 节（第1节 08:00 开始）。已录入的课程不受影响，仅时间轴改变。确定吗？",
+      onOk: function () {
+        store.resetPeriodsToDefault();
+        renderPeriodList();
+        toast("节次时间已恢复为学校默认");
+        TT.app.refresh();
+      },
+    });
+  }
+
   function saveSettings() {
     const semesterStart = document.getElementById("s-semester-start").value;
     const totalWeeks = parseInt(document.getElementById("s-total-weeks").value, 10);
@@ -417,6 +430,7 @@ TT.modal = (function () {
     deleteCourse: deleteCourse,
     saveSettings: saveSettings,
     addPeriodRow: addPeriodRow,
+    resetPeriods: resetPeriods,
     exportJson: exportJson,
     importJson: importJson,
     resetData: resetData,
