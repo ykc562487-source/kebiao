@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "settings": {
+    "semesterStart": "2026-09-07",
+    "totalWeeks": 20,
+    "showWeekends": true,
+    "theme": "auto",
+    "periods": [
+      { "start": "08:00", "end": "08:45" },
+      { "start": "08:50", "end": "09:35" },
+      { "start": "10:00", "end": "10:45" },
+      { "start": "10:50", "end": "11:35" },
+      { "start": "13:30", "end": "14:15" },
+      { "start": "14:20", "end": "15:05" },
+      { "start": "15:30", "end": "16:15" },
+      { "start": "16:20", "end": "17:05" },
+      { "start": "18:30", "end": "19:15" },
+      { "start": "19:20", "end": "20:05" },
+      { "start": "20:30", "end": "21:20" },
+      { "start": "21:25", "end": "21:30" },
+      { "start": "21:35", "end": "22:20" }
+    ]
+  },
+  "courses": [
+    {
+      "id": "wk1",
+      "name": "微机基础C语言",
+      "teacher": "",
+      "location": "机房",
+      "day": 1,
+      "startPeriod": 7,
+      "endPeriod": 7,
+      "weekStart": 1,
+      "weekEnd": 20,
+      "parity": "all",
+      "color": "#4f6ef7"
+    },
+    {
+      "id": "wk2",
+      "name": "微机基础C语言",
+      "teacher": "",
+      "location": "机房",
+      "day": 2,
+      "startPeriod": 7,
+      "endPeriod": 7,
+      "weekStart": 1,
+      "weekEnd": 20,
+      "parity": "all",
+      "color": "#4f6ef7"
+    },
+    {
+      "id": "wk3",
+      "name": "高数",
+      "teacher": "",
+      "location": "",
+      "day": 4,
+      "startPeriod": 7,
+      "endPeriod": 7,
+      "weekStart": 1,
+      "weekEnd": 20,
+      "parity": "all",
+      "color": "#10b981"
+    },
+    {
+      "id": "wk4",
+      "name": "微机基础C语言",
+      "teacher": "",
+      "location": "机房",
+      "day": 5,
+      "startPeriod": 7,
+      "endPeriod": 7,
+      "weekStart": 1,
+      "weekEnd": 20,
+      "parity": "all",
+      "color": "#4f6ef7"
+    },
+    {
+      "id": "wk5",
+      "name": "高等数学（补课）",
+      "teacher": "",
+      "location": "四教B208",
+      "day": 1,
+      "startPeriod": 9,
+      "endPeriod": 10,
+      "weekStart": 16,
+      "weekEnd": 16,
+      "parity": "all",
+      "color": "#ef4444"
+    }
+  ]
+}
