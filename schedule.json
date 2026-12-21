@@ -1,0 +1,26 @@
+{
+  "semesterStart": "2026-09-07",
+  "totalWeeks": 20,
+  "periods": [
+    { "start": "08:00", "end": "08:45" },
+    { "start": "08:50", "end": "09:35" },
+    { "start": "10:00", "end": "10:45" },
+    { "start": "10:50", "end": "11:35" },
+    { "start": "13:30", "end": "14:15" },
+    { "start": "14:20", "end": "15:05" },
+    { "start": "15:30", "end": "16:15" },
+    { "start": "16:20", "end": "17:05" },
+    { "start": "18:30", "end": "19:15" },
+    { "start": "19:20", "end": "20:05" }
+  ],
+  "courses": [
+    { "name": "微机基础C语言", "location": "机房", "day": 1, "startPeriod": 7, "endPeriod": 7, "weekStart": 1, "weekEnd": 20, "parity": "all" },
+    { "name": "微机基础C语言", "location": "机房", "day": 2, "startPeriod": 7, "endPeriod": 7, "weekStart": 1, "weekEnd": 20, "parity": "all" },
+    { "name": "高数", "location": "", "day": 4, "startPeriod": 7, "endPeriod": 7, "weekStart": 1, "weekEnd": 20, "parity": "all" },
+    { "name": "微机基础C语言", "location": "机房", "day": 5, "startPeriod": 7, "endPeriod": 7, "weekStart": 1, "weekEnd": 20, "parity": "all" },
+    { "name": "高等数学（补课）", "location": "四教B208", "day": 1, "startPeriod": 9, "endPeriod": 10, "weekStart": 16, "weekEnd": 16, "parity": "all" },
+    { "name": "微机C语言·上机练习", "location": "机房一", "day": 2, "startPeriod": 1, "endPeriod": 4, "weekStart": 16, "weekEnd": 16, "parity": "all" },
+    { "name": "微机C语言·上机练习", "location": "机房一", "day": 3, "startPeriod": 1, "endPeriod": 6, "weekStart": 16, "weekEnd": 16, "parity": "all" },
+    { "name": "C语言习题讲解与答疑", "location": "二东302", "day": 2, "startPeriod": 5, "endPeriod": 6, "weekStart": 16, "weekEnd": 16, "parity": "all" }
+  ]
+}
