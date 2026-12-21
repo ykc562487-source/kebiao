@@ -91,14 +91,20 @@ TT.render = (function () {
     periods.forEach(function (p, idx) {
       const label = document.createElement("div");
       label.className = "time-label";
-      label.style.top = (store.toMin(p.start) - firstStart) * pxPerMin() + "px";
+      // 贴在每一节行的顶部，和学校 App 一致，避免视觉上错位到上一行
+      label.style.top = (store.toMin(p.start) - firstStart) * pxPerMin() + 2 + "px";
       const no = document.createElement("span");
       no.className = "period-no";
       no.textContent = (idx + 1) + "节";
-      const time = document.createElement("span");
-      time.textContent = p.start;
+      const timeStart = document.createElement("span");
+      timeStart.className = "time-start";
+      timeStart.textContent = p.start;
+      const timeEnd = document.createElement("span");
+      timeEnd.className = "time-end";
+      timeEnd.textContent = p.end;
       label.appendChild(no);
-      label.appendChild(time);
+      label.appendChild(timeStart);
+      label.appendChild(timeEnd);
       timeCol.appendChild(label);
     });
     body.appendChild(timeCol);
