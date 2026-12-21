@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>我的课表</title>
+  <meta name="description" content="大学课表网站：周视图、自定义节次、单双周、数据本地保存">
+  <meta name="theme-color" content="#4f6ef7">
+  <!-- PWA / iOS 添加到主屏幕 -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="课表">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <h1 class="app-title">📚 我的课表</h1>
+      <span class="semester-tag" id="semester-tag"></span>
+    </div>
+    <div class="week-nav">
+      <button class="btn btn-icon" id="prev-week" title="上一周" aria-label="上一周">‹</button>
+      <div class="week-info">
+        <div class="week-label" id="week-label">第 1 周</div>
+        <div class="week-range" id="week-range"></div>
+      </div>
+      <button class="btn btn-icon" id="next-week" title="下一周" aria-label="下一周">›</button>
+      <button class="btn btn-outline" id="today-btn" title="回到本周">本周</button>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" id="add-course-btn">＋ 添加课程</button>
+      <button class="btn btn-outline" id="settings-btn" title="设置">⚙️</button>
+    </div>
+  </header>
+
+  <main class="timetable-wrap" id="timetable-wrap">
+    <div class="timetable" id="timetable">
+      <div class="empty-hint" id="empty-hint">
+        <div class="empty-hint-icon">🗓️</div>
+        <p>还没有课程，点击右上角「添加课程」开始安排你的学期吧</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <span>数据保存在浏览器本地（localStorage），建议定期导出备份</span>
+  </footer>
+
+  <!-- 课程编辑弹窗 -->
+  <div class="modal-backdrop hidden" id="course-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="course-modal-title">
+      <div class="modal-header">
+        <h2 id="course-modal-title">添加课程</h2>
+        <button class="btn btn-icon modal-close" data-close="course-modal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="course-form" autocomplete="off">
+          <div class="form-row">
+            <label for="c-name">课程名称 <span class="required">*</span></label>
+            <input type="text" id="c-name" required maxlength="40" placeholder="如：高等数学">
+          </div>
+          <div class="form-row form-row-2">
+            <div>
+              <label for="c-teacher">教师</label>
+              <input type="text" id="c-teacher" maxlength="30" placeholder="如：张老师">
+            </div>
+            <div>
+              <label for="c-location">上课地点</label>
+              <input type="text" id="c-location" maxlength="40" placeholder="如：教一 302">
+            </div>
+          </div>
+          <div class="form-row form-row-2">
+            <div>
+              <label for="c-day">星期</label>
+              <select id="c-day"></select>
+            </div>
+            <div class="period-inputs">
+              <label>节次（起止）</label>
+              <div class="period-select-row">
+                <select id="c-start-period" aria-label="开始节次"></select>
+                <span class="period-dash">–</span>
+                <select id="c-end-period" aria-label="结束节次"></select>
+              </div>
+            </div>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="week-inputs">
+              <label>周次范围</label>
+              <div class="period-select-row">
+                <input type="number" id="c-week-start" min="1" value="1" aria-label="起始周">
+                <span class="period-dash">–</span>
+                <input type="number" id="c-week-end" min="1" value="16" aria-label="结束周">
+                <span class="week-unit">周</span>
+              </div>
+            </div>
+            <div>
+              <label for="c-parity">单双周</label>
+              <select id="c-parity">
+                <option value="all">每周</option>
+                <option value="odd">单周</option>
+                <option value="even">双周</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label>课程颜色</label>
+            <div class="color-picker" id="c-colors" role="radiogroup" aria-label="课程颜色"></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger hidden" id="delete-course-btn">删除课程</button>
+        <span class="footer-spacer"></span>
+        <button class="btn btn-outline" data-close="course-modal">取消</button>
+        <button class="btn btn-primary" id="save-course-btn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-backdrop hidden" id="settings-modal">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-header">
+        <h2 id="settings-modal-title">设置</h2>
+        <button class="btn btn-icon modal-close" data-close="settings-modal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <section class="settings-section">
+          <h3>学期设置</h3>
+          <div class="form-row form-row-2">
+            <div>
+              <label for="s-semester-start">第一周周一（日期）</label>
+              <input type="date" id="s-semester-start">
+            </div>
+            <div>
+              <label for="s-total-weeks">学期总周数</label>
+              <input type="number" id="s-total-weeks" min="1" max="40">
+            </div>
+          </div>
+          <div class="form-row form-row-2">
+            <div>
+              <label for="s-show-weekends">显示周末（周六、周日）</label>
+              <label class="switch">
+                <input type="checkbox" id="s-show-weekends">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div>
+              <label for="s-theme">主题</label>
+              <select id="s-theme">
+                <option value="auto">跟随系统</option>
+                <option value="light">浅色</option>
+                <option value="dark">深色</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>节次时间</h3>
+          <p class="settings-hint">自定义每天的节次与起止时间，课表将按真实时间显示位置。</p>
+          <div class="period-list" id="period-list"></div>
+          <button class="btn btn-outline btn-sm" id="add-period-btn">＋ 添加一节</button>
+        </section>
+
+        <section class="settings-section">
+          <h3>数据管理</h3>
+          <div class="data-actions">
+            <button class="btn btn-outline" id="export-btn">⬇ 导出 JSON 备份</button>
+            <button class="btn btn-outline" id="import-btn">⬆ 导入 JSON</button>
+            <input type="file" id="import-file" accept=".json,application/json" class="hidden">
+            <button class="btn btn-danger-outline" id="reset-btn">清空全部数据</button>
+          </div>
+        </section>
+      </div>
+      <div class="modal-footer">
+        <span class="footer-spacer"></span>
+        <button class="btn btn-primary" id="save-settings-btn">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div class="modal-backdrop hidden" id="confirm-modal">
+    <div class="modal modal-narrow" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-header">
+        <h2 id="confirm-title">确认</h2>
+        <button class="btn btn-icon modal-close" data-close="confirm-modal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-message" id="confirm-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="confirm-modal">取消</button>
+        <button class="btn btn-primary" id="confirm-ok-btn">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/modal.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
